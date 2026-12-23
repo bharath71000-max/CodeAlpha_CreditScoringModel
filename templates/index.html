@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Credit Scoring Model</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #172033;
+            margin: 0;
+            padding: 24px 14px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 28px;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px #00000012;
+        }
+
+        h1 {
+            color: #1746a2;
+            margin-bottom: 8px;
+        }
+
+        .subtitle, .note {
+            color: #526176;
+            line-height: 1.5;
+        }
+
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #b8c4d4;
+            border-radius: 8px;
+            background: white;
+            color: #172033;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            background: #1746a2;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #10377f;
+        }
+
+        .result {
+            margin-top: 22px;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .good {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .bad, .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .note {
+            font-size: 13px;
+            margin-top: 24px;
+        }
+
+        @media (max-width: 600px) {
+            .fields {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <h1>Credit Scoring Model</h1>
+        <p class="subtitle">
+            Enter financial information to generate a
+            credit-risk prediction.
+        </p>
+
+        <form method="POST">
+            <div class="fields">
+                {% for feature, info in metadata.items() %}
+                <div>
+                    <label for="{{ feature }}">
+                        {{ feature.replace('_', ' ').title() }}
+                    </label>
+
+                    {% if info.type == "numeric" %}
+                    <input
+                        type="number"
+                        id="{{ feature }}"
+                        name="{{ feature }}"
+                        min="{{ info.min }}"
+                        max="{{ info.max }}"
+                        step="1"
+                        value="{{ values.get(feature, info.default) }}"
+                        required
+                    >
+                    {% else %}
+                    <select
+                        id="{{ feature }}"
+                        name="{{ feature }}"
+                        required
+                    >
+                        {% for option in info.options %}
+                        <option
+                            value="{{ option }}"
+                            {% if values.get(feature) == option %}
+                            selected
+                            {% endif %}
+                        >
+                            {{ option }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit">Predict Credit Risk</button>
+        </form>
+
+        {% if error %}
+        <div class="result error" role="alert">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        {% if result %}
+        <section
+            class="result {{ 'good' if result == 'Good Credit' else 'bad' }}"
+            aria-live="polite"
+        >
+            <h2>Prediction: {{ result }}</h2>
+            <p>
+                Model-estimated bad credit probability:
+                <strong>{{ probability }}%</strong>
+            </p>
+        </section>
+        {% endif %}
+
+        <p class="note">
+            Model: {{ model_name }}<br>
+            Dataset: UCI German Credit<br>
+            CodeAlpha Machine Learning Internship
+        </p>
+
+        <p class="note">
+            Educational demonstration only. Not intended for
+            real lending decisions. Category codes follow the
+            UCI German Credit dataset.
+        </p>
+    </main>
+</body>
+</html>
