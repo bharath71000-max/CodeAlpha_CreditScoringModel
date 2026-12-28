@@ -1,0 +1,15 @@
+{
+  "model": "CreditScorecard_L2_Logit",
+  "oof_roc_auc": 0.7438,
+  "gini": 0.4876,
+  "features": [
+    "monthly_income",
+    "debt_to_income",
+    "credit_utilization",
+    "num_open_accounts",
+    "num_late_payments_12m",
+    "credit_history_months",
+    "loan_amount",
+    "employment_years"
+  ]
+}
