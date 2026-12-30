@@ -1,61 +1,61 @@
-# Credit Scoring Model (`CodeAlpha_CreditScoringModel`)
+# Credit Scoring Model
 
-L2-regularized logistic regression credit scorecard served through a Flask API with Pydantic validation and a clean web UI. Predicts **probability of default (PD)**, maps it to a **300–850 credit score**, assigns a **Risk Band & Decision** (`Approve` / `Review` / `Decline`), and surfaces the **top 3 risk drivers**.
+> Explainable credit-risk scorecard: L2-regularised logistic regression written in NumPy, served with Flask.
 
-## Project Structure
+**Live demo:** (https://codealphacreditscoringmodel2.vercel.app/) · CodeAlpha Machine Learning internship
 
+> ⚠️ Educational project. The model is trained on **synthetic data** and must not be used for real lending decisions.
+
+## Features
+- Probability of default (PD) for an applicant
+- Credit score from 300 to 850
+- Risk band and decision: Approve, Review or Decline
+- Top 3 drivers behind each prediction
+- Input validation with Pydantic
+- Web UI and JSON API
+
+## Model performance
+
+| Metric | Value |
+|---|---|
+| ROC-AUC (5-fold, out-of-fold) | 0.7438 |
+| Gini | 0.4876 |
+| Training rows | 12,000 (synthetic) |
+
+## Tech stack
+Python · Flask · NumPy · Pydantic · HTML/CSS/JavaScript · Vercel
+
+## Project structure
 ```text
-CodeAlpha_CreditScoringModel/
-├── app.py                   # Flask API + web UI server
-├── train_credit.py          # 5-fold CV training script (NumPy L2 Logit)
-├── requirements.txt         # Clean pip dependencies
-├── model_metadata.json      # Saved CV metrics (OOF ROC-AUC, Gini, features)
-├── models/
-│   └── credit_model.npz     # Trained weights, bias, scaler params
-├── templates/
-│   └── index.html           # Interactive scorecard UI
-├── Procfile                 # Production start command for Render
-├── .gitignore
-└── README.md
+├── app.py               # Flask API and scoring logic
+├── train_credit.py      # Data generation, cross-validation, training
+├── models/credit_model.npz
+├── model_metadata.json  # Saved metrics
+├── templates/index.html # Web UI
+├── requirements.txt
+└── Procfile
 ```
 
-## Quick Start (Windows PowerShell)
-
-```powershell
-# 1. Create ONE virtual environment
+## Run locally
+```bash
+git clone https://github.com/bharath71000-max/codealpha_creditscoringmodel2.git
+cd codealpha_creditscoringmodel2
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# 2. Install dependencies
+# Windows: .\.venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-
-# 3. Train model (optional — pre-trained credit_model.npz is already included)
-python train_credit.py
-
-# 4. Run Flask app
-python app.py
+python app.py        # http://127.0.0.1:5001
 ```
 
-Open `http://127.0.0.1:5001` in your browser.
+## API
 
-### Train on Your Own CSV Dataset
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/` | Web UI |
+| GET | `/health` | Status and model metadata |
+| POST | `/score` | Score one applicant |
 
-```powershell
-python train_credit.py --csv path\to\credit_data.csv --target default_flag
-```
-
-Required feature columns: `monthly_income`, `debt_to_income`, `credit_utilization`, `num_open_accounts`, `num_late_payments_12m`, `credit_history_months`, `loan_amount`, `employment_years`.
-
-## API Endpoints
-
-| Method | Route | Description |
-| --- | --- | --- |
-| `GET` | `/` | Interactive scorecard web UI |
-| `GET` | `/health` | Health check + loaded model metadata |
-| `POST` | `/score` | Returns credit score, PD, risk band, decision, and top risk drivers |
-
-### Example Request (`POST /score`)
-
+Request:
 ```json
 {
   "monthly_income": 65000,
@@ -68,10 +68,29 @@ Required feature columns: `monthly_income`, `debt_to_income`, `credit_utilizatio
   "employment_years": 4.5
 }
 ```
+Response:
+```json
+{
+  "credit_score": 729,
+  "probability_of_default": 0.1431,
+  "risk_band": "Low",
+  "decision": "Approve",
+  "top_risk_drivers": [
+    {"feature": "credit_history_months", "impact": 0.3586},
+    {"feature": "num_late_payments_12m", "impact": -0.3056},
+    {"feature": "monthly_income", "impact": -0.2694}
+  ]
+}
+```
 
-## Deploy on Render (Free Tier)
+## Deployment (Vercel)
 
-1. Push this folder to GitHub (`CodeAlpha_CreditScoringModel`).
-2. Create a new **Web Service** on Render connected to the repo.
-3. Build command: `pip install -r requirements.txt`
-4. Start command: `gunicorn app:app`
+1. Push the repository to GitHub.
+2. In Vercel: **Add New → Project** and import the repository.
+3. Keep the detected Flask settings. Vercel loads the `app` object in `app.py` and installs `requirements.txt`.
+4. Deploy. Every push to the production branch redeploys.
+
+The app runs as a serverless function, so the first request after idle time can be slower. `Procfile` and `gunicorn` are not used by Vercel; they are for Procfile-based hosts.
+
+## Author
+Bharath Kumar · [GitHub](https://github.com/bharath71000-max) · [LinkedIn](https://linkedin.com/in/bharath-kumar-833471391)
